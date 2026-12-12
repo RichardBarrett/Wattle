@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Wattle
+GenericName=Messaging Client
+Comment=Use WhatsApp Web and prepare media locally
+Exec=wattle
+Icon=io.github.richardbarrett.Wattle
+StartupWMClass=io.github.richardbarrett.Wattle
+Terminal=false
+Categories=Network;InstantMessaging;
+Keywords=WhatsApp;Chat;Messaging;

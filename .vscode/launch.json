@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Wattle desktop",
+      "type": "node",
+      "request": "launch",
+      "preLaunchTask": "Prepare Wattle",
+      "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
+      "cwd": "${workspaceFolder}",
+      "args": [".", "--user-data-dir=${workspaceFolder}/.cache/debug-profile"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

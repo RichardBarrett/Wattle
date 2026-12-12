@@ -1,0 +1,37 @@
+{
+  "name": "wattle",
+  "productName": "Wattle",
+  "version": "1.0.1",
+  "description": "An independent Linux desktop home for WhatsApp Web with local media conversion",
+  "private": true,
+  "main": "dist/main.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "icons": "node scripts/icons.mjs",
+    "build": "npm run icons && tsc -p tsconfig.json",
+    "start": "npm run build && npm run codecs && electron .",
+    "test": "tsx --test tests/*.test.ts",
+    "codecs": "node scripts/codecs.mjs",
+    "package": "npm run build && npm run codecs && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "electron": "45.7.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "author": "Richard Barrett",
+  "homepage": "https://github.com/RichardBarrett/Wattle",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RichardBarrett/Wattle.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RichardBarrett/Wattle/issues"
+  },
+  "desktopName": "io.github.richardbarrett.Wattle.desktop"
+}

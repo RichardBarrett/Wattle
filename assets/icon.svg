@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>Wattle app icon</title>
+  <desc>A golden wattle sprig inside an ivory speech bubble on a rounded teal tile.</desc>
+  <defs>
+    <linearGradient id="tile" x1="40" y1="24" x2="470" y2="498" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D796B"/>
+      <stop offset="1" stop-color="#003E3D"/>
+    </linearGradient>
+    <linearGradient id="foliage" x1="160" y1="190" x2="325" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#148363"/>
+      <stop offset="1" stop-color="#08735B"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="220" y1="155" x2="353" y2="265" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFBD08"/>
+      <stop offset="1" stop-color="#FFB400"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="124" fill="url(#tile)"/>
+  <path d="M408 247C408 331 340 398 257 398C231 398 206 392 184 381L121 405L139 335C116 311 103 280 103 247C103 164 171 95 257 95C341 95 408 163 408 247Z" fill="#FFFCF2"/>
+  <g fill="url(#foliage)">
+    <path d="M159 338C168 311 189 296 209 280C234 259 259 249 293 237L298 246C266 257 241 268 217 288C194 308 180 320 172 341C169 349 157 346 159 338Z"/>
+    <path d="M229 265C240 248 242 230 241 214L251 214C252 236 247 253 239 267Z"/>
+    <path d="M199 295C206 273 207 250 188 228C178 216 164 207 155 194C149 217 149 240 162 258C174 275 194 277 199 295Z"/>
+    <path d="M189 315C213 299 229 288 254 289C286 289 307 309 334 311C310 331 286 336 263 330C235 323 224 302 202 310Z"/>
+  </g>
+  <g fill="url(#gold)">
+    <circle cx="247" cy="192" r="37"/>
+    <circle cx="326" cy="224" r="38"/>
+  </g>
+</svg>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wattle</title>
+    <link rel="stylesheet" href="shell.css" />
+    <script src="shell.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../assets/icon.svg" alt="" width="30" height="30" /><strong>Wattle</strong>
+      </div>
+      <span id="identity">WhatsApp Web</span><span id="count" hidden></span>
+      <div class="space"></div>
+      <button data-action="media" id="media" title="Prepare media (Ctrl+M)" aria-pressed="false">
+        <i data-icon="media"></i>Prepare media<span id="busy" hidden></span>
+      </button>
+      <button data-action="reload" title="Reload WhatsApp (Ctrl+R)" aria-label="Reload WhatsApp">
+        <i data-icon="reload"></i>
+      </button>
+      <button
+        data-action="settings"
+        id="settings"
+        title="Settings (Ctrl+,)"
+        aria-pressed="false"
+        aria-label="Settings"
+      >
+        <i data-icon="settings"></i>
+      </button>
+      <div class="rule"></div>
+      <button class="win" data-action="minimise" title="Minimise" aria-label="Minimise">
+        <i data-icon="minus"></i>
+      </button>
+      <button class="win" id="maximise" data-action="maximise" title="Maximise" aria-label="Maximise">
+        <i data-icon="maximise"></i>
+      </button>
+      <button class="win" id="close" data-action="close" title="Close" aria-label="Close">
+        <i data-icon="close"></i>
+      </button>
+    </header>
+    <main>
+      <section id="loading" aria-live="polite">
+        <img src="../assets/icon.svg" width="66" height="66" alt="Wattle" />
+        <h1 id="status">Opening WhatsApp Web</h1>
+        <div class="loader"></div>
+        <p hidden>Check your internet connection, then try again.</p>
+        <button class="primary" data-action="reload" hidden><i data-icon="reload"></i>Try again</button>
+      </section>
+      <aside hidden>
+        <div class="heading">
+          <h1></h1>
+          <button data-action="dismiss" title="Close panel (Esc)" aria-label="Close panel">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div id="mediaPanel" class="scroll" hidden>
+          <p>Make photos, audio and videos compatible with WhatsApp. Originals stay untouched.</p>
+          <button id="drop">
+            <svg viewBox="0 0 92 70" width="92" height="70" fill="none" aria-hidden="true">
+              <g transform="rotate(-13 36 35)">
+                <rect
+                  x="12"
+                  y="10"
+                  width="48"
+                  height="48"
+                  rx="10"
+                  fill="var(--tile)"
+                  stroke="var(--accent)"
+                  stroke-width="1.7"
+                />
+                <path
+                  d="m29 26 15 8-15 8z"
+                  fill="var(--accent)"
+                  stroke="var(--accent)"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g transform="rotate(9 60 40)">
+                <rect
+                  x="34"
+                  y="17"
+                  width="48"
+                  height="43"
+                  rx="9"
+                  fill="var(--surface)"
+                  stroke="var(--accent)"
+                  stroke-width="1.8"
+                />
+                <circle cx="49" cy="30" r="5" fill="#ffb323" />
+                <path
+                  d="m39 51 10-10 7 5 10-13 11 13v6q0 3-3 3H42q-3 0-3-4"
+                  fill="var(--accent)"
+                  opacity=".85"
+                />
+              </g>
+            </svg>
+            <strong>Drop files here</strong><span>or <u>choose files</u></span>
+          </button>
+          <label class="row force">
+            <span>Always re-encode<small>Use if a compatible file still won’t play.</small></span>
+            <input type="checkbox" id="force" role="switch" />
+          </label>
+          <p id="needTools" class="warning" hidden>
+            Run npm run codecs, then restart Wattle to enable conversion.
+          </p>
+          <div id="empty">
+            <h2>How to share</h2>
+            <ol>
+              <li>Choose files or drop them above. Wattle checks each one locally.</li>
+              <li>Drag a ready file into the open chat. You can also save a copy.</li>
+              <li>Review the attachment in WhatsApp and press Send.</li>
+            </ol>
+          </div>
+          <section id="results" hidden>
+            <div class="line">
+              <h2 id="queueTitle">Files</h2>
+              <button class="link" data-action="clear">Clear all</button>
+            </div>
+            <p id="hint">Drag a ready file into a chat to attach it.</p>
+            <div id="files" aria-live="polite"></div>
+            <small>Temporary copies are deleted when Wattle quits. Finish sending before you quit.</small>
+          </section>
+        </div>
+        <div id="settingsPanel" class="scroll" hidden>
+          <h2>Appearance</h2>
+          <div id="themes" role="group" aria-label="Theme">
+            <button data-theme="system"><i data-icon="screen"></i>System</button>
+            <button data-theme="light"><i data-icon="sun"></i>Light</button>
+            <button data-theme="dark"><i data-icon="moon"></i>Dark</button>
+          </div>
+          <div class="row">
+            <span>Chat zoom</span>
+            <div id="zoom">
+              <button data-zoom="-5" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+              <button data-zoom="0" title="Reset zoom"></button>
+              <button data-zoom="5" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+            </div>
+          </div>
+          <section class="group">
+            <h2>Desktop</h2>
+            <label class="row"
+              ><span>Notifications<small>Also enable them in WhatsApp.</small></span
+              ><input role="switch" type="checkbox" data-pref="notifications"
+            /></label>
+            <label class="row"
+              ><span>Minimise to tray</span><input role="switch" type="checkbox" data-pref="minimiseToTray"
+            /></label>
+            <label class="row"
+              ><span>Close to tray</span><input role="switch" type="checkbox" data-pref="closeToTray"
+            /></label>
+            <label class="row" id="startup"
+              ><span>Start in background at login</span><input role="switch" type="checkbox" data-pref="auto"
+            /></label>
+            <small>Open Wattle again to restore a hidden window. Press Ctrl+Q to quit.</small>
+            <button data-action="install" id="install" hidden>
+              <i data-icon="plus"></i>Add to Applications
+            </button>
+          </section>
+          <section class="group">
+            <h2>WhatsApp access</h2>
+            <label class="row"
+              ><span>Microphone</span><input role="switch" type="checkbox" data-pref="microphone"
+            /></label>
+            <label class="row"
+              ><span>Camera</span><input role="switch" type="checkbox" data-pref="camera"
+            /></label>
+            <small>Turning off a device reloads WhatsApp to stop capture.</small>
+          </section>
+          <div id="about">
+            <div><b id="version"></b><small>Independent desktop app</small></div>
+            <button data-action="quit">Quit Wattle</button>
+          </div>
+        </div>
+        <div id="toast" role="status" hidden></div>
+      </aside>
+    </main>
+  </body>
+</html>

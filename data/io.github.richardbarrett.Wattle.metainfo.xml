@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.richardbarrett.Wattle</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Wattle</name>
+  <summary>Chat on WhatsApp Web and prepare media locally</summary>
+  <developer id="io.github.richardbarrett">
+    <name>Richard Barrett</name>
+  </developer>
+  <description>
+    <p>Wattle is an independent Linux desktop client that opens the official WhatsApp Web service. Link your existing account with a QR code and keep your chats in a dedicated desktop window.</p>
+    <p>Prepare photos, audio and video on your computer before attaching them to a chat. Compatible files stay unchanged, while supported incompatible files become JPEG, PNG, MP3 or H.264 MP4 copies.</p>
+    <ul>
+      <li>Desktop notifications, unread indicators and optional tray behaviour</li>
+      <li>Light, dark and system appearance with adjustable chat zoom</li>
+      <li>Local media conversion that preserves selected originals</li>
+      <li>Camera and microphone controls</li>
+    </ul>
+    <p>A WhatsApp account and internet connection are required. Wattle is not affiliated with WhatsApp or Meta. WhatsApp controls service availability and upload restrictions.</p>
+  </description>
+  <launchable type="desktop-id">io.github.richardbarrett.Wattle.desktop</launchable>
+  <url type="homepage">https://github.com/RichardBarrett/Wattle</url>
+  <url type="bugtracker">https://github.com/RichardBarrett/Wattle/issues</url>
+  <url type="help">https://github.com/RichardBarrett/Wattle#readme</url>
+  <url type="vcs-browser">https://github.com/RichardBarrett/Wattle</url>
+  <url type="contribute">https://github.com/RichardBarrett/Wattle/blob/main/CONTRIBUTING.md</url>
+  <url type="contact">https://github.com/RichardBarrett</url>
+  <provides><binary>wattle</binary></provides>
+  <categories><category>Network</category><category>InstantMessaging</category></categories>
+  <requires><internet>always</internet></requires>
+  <supports><control>pointing</control><control>keyboard</control></supports>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+    <content_attribute id="social-contacts">intense</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="1.0.1" date="2026-12-13">
+      <description><p>Improves desktop icons and window grouping, and adds public source documentation.</p></description>
+    </release>
+    <release version="1.0.0" date="2026-12-12"/>
+  </releases>
+</component>

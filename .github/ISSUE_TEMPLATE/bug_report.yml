@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a problem using Wattle
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Wattle version
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      placeholder: Fedora 45, GNOME, Wayland
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include steps and expected behaviour. Remove messages, phone numbers, QR codes and private profile data.
+    validations:
+      required: true
