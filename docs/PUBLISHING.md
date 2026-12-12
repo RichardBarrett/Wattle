@@ -14,7 +14,7 @@ Version 1.0.2 uses a smaller codec build from pinned sources. Installer releases
 
 The packages workflow builds from a clean checkout on Ubuntu 24.04, tests the converter and desktop shell, creates all three installer formats and archives source material as a release candidate artifact. It never publishes installers automatically. Check the result and keep the matching source assets with any release. The supported binary target is modern x86-64 Linux, using glibc 2.39 or later when built on that runner.
 
-The installed user application has not been replaced as part of publication preparation.
+Native packages install Electron’s sandbox helper as root with mode 4755. The Ubuntu build runner configures the same helper before the desktop smoke test. AppImages require unprivileged user namespaces because their mounts ignore setuid. Prefer the native package on distributions that restrict that capability. The installed user application has not been replaced as part of publication preparation.
 
 ## Flathub
 

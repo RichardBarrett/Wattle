@@ -32,7 +32,7 @@ chmod +x Wattle-1.0.2-x86_64.AppImage
 ./Wattle-1.0.2-x86_64.AppImage
 ```
 
-If FUSE cannot mount the AppImage, run `./Wattle-1.0.2-x86_64.AppImage --appimage-extract-and-run`. This needs temporary disk space. The native package is more convenient if the mount fails on every launch.
+If FUSE cannot mount the AppImage, run `./Wattle-1.0.2-x86_64.AppImage --appimage-extract-and-run`. This needs temporary disk space. If your distribution restricts unprivileged user namespaces, use the native DEB or RPM installed system-wide so Electron can use its root-owned sandbox helper. Do not disable the sandbox.
 
 ## Link your phone
 

@@ -46,6 +46,10 @@ const run = (command, args) => execFileSync(command, args, { cwd: stage, stdio: 
 function assemble() {
   cpSync(dirname(electronPath), payload, { recursive: true });
   renameSync(join(payload, 'electron'), join(payload, name));
+  // Native packages install this helper as root, enabling Chromium's sandbox
+  // where the host restricts unprivileged user namespaces. AppImage mounts
+  // ignore setuid and therefore require user namespace support.
+  chmodSync(join(payload, 'chrome-sandbox'), 0o4755);
   rmSync(join(payload, 'resources', 'default_app.asar'), { force: true });
   mkdirSync(code, { recursive: true });
   for (const folder of ['assets', 'dist', 'ui', 'data']) {

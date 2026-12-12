@@ -22,8 +22,21 @@ jobs:
         run: npx tsc -p tsconfig.json
       - name: Download separate test fixture tools
         run: npm run codecs
+      - name: Restore verified source-build outputs
+        id: codecs-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            .cache/built-codecs/bin
+            .cache/built-codecs/licenses
+            .cache/built-codecs/BUILD-CONFIG.txt
+          key: codecs-${{ runner.os }}-ubuntu24-${{ hashFiles('codecs/**') }}
       - name: Build codecs and archive their sources
+        if: steps.codecs-cache.outputs.cache-hit != 'true'
         run: node scripts/build-codecs.mjs
+      - name: Archive sources for cached codecs
+        if: steps.codecs-cache.outputs.cache-hit == 'true'
+        run: node scripts/build-codecs.mjs --download-only
       - name: Exercise source-built conversion tools
         env:
           WATTLE_TEST_CODECS_DIR: ${{ github.workspace }}/.cache/built-codecs/bin
@@ -32,6 +45,11 @@ jobs:
         run: |
           desktop-file-validate data/*.desktop
           appstreamcli validate --no-net data/*.metainfo.xml
+      - name: Configure Electron sandbox helper on the isolated runner
+        run: |
+          node -p "require('electron')"
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - name: Test desktop shell
         run: xvfb-run -a node_modules/.bin/electron scripts/smoke.cjs --ozone-platform=x11 --disable-gpu
       - name: Assemble Linux packages
