@@ -179,14 +179,14 @@ async function nativePackages(formats) {
           'libcups2t64 | libcups2',
           'libudev1',
           'libxkbcommon0',
-          'libegl1',
+          'libstdc++6', 'libgcc-s1', 'zlib1g', 'libegl1',
           'libgles2',
           'xdg-utils',
         ],
       },
       rpm: {
         depends: [
-          'gtk3',
+          'libstdc++', 'libgcc', 'zlib', 'gtk3',
           'nss',
           'alsa-lib',
           'mesa-libgbm',
