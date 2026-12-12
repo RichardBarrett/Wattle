@@ -4,7 +4,7 @@
 
 [Source](https://github.com/RichardBarrett/Wattle) · [Issues](https://github.com/RichardBarrett/Wattle/issues) · [Privacy](PRIVACY.md) · [MIT licence](LICENSE)
 
-Version 1.0.1 is available as source. Public installers are pending completion of the bundled codec source-distribution requirements. Wattle is not yet listed on Flathub.
+Version 1.0.2 prepares installable Linux packages with source-built codec tools. Download published versions from [GitHub Releases](https://github.com/RichardBarrett/Wattle/releases). Wattle is not yet listed on Flathub.
 
 Wattle is an independent Linux desktop app for your existing WhatsApp account. It opens the official WhatsApp Web site inside Electron. A separate desktop panel prepares media on your computer. You can use Wattle without VS Code, Node, ChatGPT, a paid API or a separate FFmpeg installation.
 
@@ -15,7 +15,7 @@ The following instructions apply to packages you build locally. They are not lin
 From the folder containing the release files, install the **RPM** with the software installer or run the following command.
 
 ```bash
-sudo dnf install ./wattle-1.0.1-1.x86_64.rpm
+sudo dnf install ./wattle-1.0.2-1.x86_64.rpm
 ```
 
 Open **Wattle** from Applications. The desktop packages install under `/opt/wattle` and provide the `wattle` command. They are unsigned local builds for x86-64. Use only one of the builds below.
@@ -23,16 +23,16 @@ Open **Wattle** from Applications. The desktop packages install under `/opt/watt
 | Alternative | How to start |
 | --- | --- |
 | AppImage | Keep it in a permanent location, allow execution and open it. In Settings, **Add to Applications** creates a menu shortcut for your user. |
-| Debian or Ubuntu | Run `sudo apt install ./wattle_1.0.1-1_amd64.deb` in the release folder. |
+| Debian or Ubuntu | Run `sudo apt install ./wattle_1.0.2-1_amd64.deb` in the release folder. |
 
 For a portable launch from a terminal, use these commands.
 
 ```bash
-chmod +x Wattle-1.0.1-x86_64.AppImage
-./Wattle-1.0.1-x86_64.AppImage
+chmod +x Wattle-1.0.2-x86_64.AppImage
+./Wattle-1.0.2-x86_64.AppImage
 ```
 
-If FUSE cannot mount the AppImage, run `./Wattle-1.0.1-x86_64.AppImage --appimage-extract-and-run`. This needs temporary disk space. The native package is more convenient if the mount fails on every launch.
+If FUSE cannot mount the AppImage, run `./Wattle-1.0.2-x86_64.AppImage --appimage-extract-and-run`. This needs temporary disk space. The native package is more convenient if the mount fails on every launch.
 
 ## Link your phone
 

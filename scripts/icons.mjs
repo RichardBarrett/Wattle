@@ -9,7 +9,7 @@ const sizes = [16, 22, 24, 32, 48, 64, 128, 256, 512];
 const imageMagick = spawnSync('magick',['-version'],{stdio:'ignore'}).status === 0 ? 'magick' : 'convert';
 const render = (src, size, out) => execFileSync(imageMagick, [
   '-background', 'none', '-density', '384', src, '-resize', `${size}x${size}`,
-  '-depth', '8', 'PNG32:' + out,
+  '-depth', '8', '-strip', 'PNG32:' + out,
 ]);
 mkdirSync(join(assets, 'icons'), { recursive: true });
 for (const size of sizes) render(master, size, join(assets, 'icons', size + '.png'));

@@ -36,6 +36,9 @@
     <content_attribute id="social-contacts">intense</content_attribute>
   </content_rating>
   <releases>
+    <release version="1.0.2" date="2026-12-13">
+      <description><p>Adds source-built media conversion tools with matching source archives.</p></description>
+    </release>
     <release version="1.0.1" date="2026-12-13">
       <description><p>Improves desktop icons and window grouping, and adds public source documentation.</p></description>
     </release>

@@ -1,6 +1,6 @@
 # Publication status
 
-Updated 13 December 2026. The public project is https://github.com/RichardBarrett/Wattle. The source is MIT licensed by Richard Barrett. Version 1.0.1 includes the desktop icon and launcher fixes.
+Updated 13 December 2026. The public project is https://github.com/RichardBarrett/Wattle. The source is MIT licensed by Richard Barrett. Version 1.0.1 includes the desktop icon and launcher fixes. Version 1.0.2 adds the source-built codec packaging.
 
 ## Source release
 
@@ -10,9 +10,11 @@ CI compiles TypeScript, verifies the downloaded codec tools, runs the tests and 
 
 ## Public binary release
 
-Do not publish the current bundled RPM, DEB or AppImage until the corresponding-source requirements for the bundled FFmpeg build and its enabled libraries are satisfied. THIRD_PARTY.md identifies the build. Upstream source hyperlinks alone do not establish a complete corresponding-source distribution. A practical next step is a smaller codec build made from pinned sources, with all sources, patches, build scripts and notices archived beside its binaries. Check the obligations for Electron/Chromium components too.
+Version 1.0.2 uses a smaller codec build from pinned sources. Installer releases must carry Wattle-codec-sources.tar.gz and Wattle-browser-sources.tar.gz beside the installers, plus the application source and checksums. These archives contain the matching sources, original licences and build instructions. Packaging copies the codec licences and build configuration into the app. THIRD_PARTY.md identifies the components.
 
-The existing package script remains available for local builds. It is not an automatic public release workflow. The installed user application has not been replaced as part of publication preparation.
+The packages workflow builds from a clean checkout on Ubuntu 24.04, tests the converter and desktop shell, creates all three installer formats and archives source material as a release candidate artifact. It never publishes installers automatically. Check the result and keep the matching source assets with any release. The supported binary target is modern x86-64 Linux, using glibc 2.39 or later when built on that runner.
+
+The installed user application has not been replaced as part of publication preparation.
 
 ## Flathub
 
@@ -31,6 +33,6 @@ Official references are https://docs.flathub.org/docs/for-app-authors/requiremen
 
 ## Codec source build preparation
 
-The codecs/ directory pins FFmpeg and its four added libraries by source URL and SHA-256. scripts/build-codecs.mjs assembles all five archives and the offline build script into Wattle-codec-sources.tar.gz. The build uses H.264 encoding, MP3 encoding, AV1 decoding and HDR tone mapping. HEVC decoding comes from FFmpeg itself. It excludes the many additional libraries in the previous external bundle. This is preparation for a future public binary release and does not by itself certify all binary redistribution requirements.
+The codecs/ directory pins FFmpeg and its four added libraries by source URL and SHA-256. scripts/build-codecs.mjs assembles all five archives and the offline build script into Wattle-codec-sources.tar.gz. The build uses H.264 encoding, MP3 encoding, AV1 decoding and HDR tone mapping. HEVC decoding comes from FFmpeg itself. It excludes the many additional libraries in the previous external bundle. These are the codec sources to retain beside the matching installer downloads.
 
 Run node scripts/build-codecs.mjs to download, verify and build on x86-64 Linux. See the generated archive README for build dependencies. Test the converter using WATTLE_TEST_CODECS_DIR=/absolute/path/to/.cache/built-codecs/bin npm test. npm run codecs supplies the separate fixture generators used by the tests. The fixture tools are not part of the smaller converter build.

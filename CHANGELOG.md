@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-13
+
+- Build a smaller conversion tool bundle from five pinned source archives.
+- Include matching codec sources, browser codec sources, notices and build instructions with release candidates.
+- Add independent Linux packaging checks on GitHub Actions.
+
 ## 1.0.1 — 2026-12-13
 
 - Correct window grouping and launcher identity for Linux desktops.
