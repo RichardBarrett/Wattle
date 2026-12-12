@@ -16,13 +16,16 @@ import { convertMedia } from '../src/media';
 
 const directory = process.env.WATTLE_CODECS_DIR || resolve(__dirname, '../.cache/codecs');
 const tool = (name: string) => (existsSync(join(directory, name)) ? join(directory, name) : name);
-const tools = { ffmpeg: tool('ffmpeg'), ffprobe: tool('ffprobe') };
+const fixtureTools = { ffmpeg: tool('ffmpeg'), ffprobe: tool('ffprobe') };
+// Fixtures may need encoders that are intentionally absent from the converter.
+const targetDir = process.env.WATTLE_TEST_CODECS_DIR;
+const tools = targetDir ? {ffmpeg:join(targetDir,'ffmpeg'),ffprobe:join(targetDir,'ffprobe')} : fixtureTools;
 const root = mkdtempSync(join(tmpdir(), 'wattle-test-'));
 const target = join(root, 'converted');
 after(() => rmSync(root, { recursive: true, force: true }));
 const encode = (name: string, args: string[]) => {
   const path = join(root, name);
-  execFileSync(tools.ffmpeg, ['-nostdin', '-hide_banner', '-loglevel', 'error', ...args, path]);
+  execFileSync(fixtureTools.ffmpeg, ['-nostdin', '-hide_banner', '-loglevel', 'error', ...args, path]);
   return path;
 };
 const streams = (path: string) =>
@@ -48,7 +51,7 @@ const streams = (path: string) =>
     color_transfer?: string;
     nb_frames?: string;
   }[];
-const encoders = execFileSync(tools.ffmpeg, ['-hide_banner', '-encoders'], { encoding: 'utf8' });
+const encoders = execFileSync(fixtureTools.ffmpeg, ['-hide_banner', '-encoders'], { encoding: 'utf8' });
 const decoders = execFileSync(tools.ffmpeg, ['-hide_banner', '-decoders'], { encoding: 'utf8' });
 const bundledOnly = 'Run npm run codecs to test against the release codecs';
 const videoSource = ['-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=10:duration=0.4'];

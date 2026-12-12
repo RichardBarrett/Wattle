@@ -27,3 +27,10 @@ The public application ID is `io.github.richardbarrett.Wattle`. The previous pri
 AppStream metadata is in data/. Store screenshots still need to be captured from a clean account-free profile, checked for private content, uploaded to stable public URLs and added to that metadata.
 
 Official references are https://docs.flathub.org/docs/for-app-authors/requirements and https://docs.flathub.org/docs/for-app-authors/submission.
+
+
+## Codec source build preparation
+
+The codecs/ directory pins FFmpeg and its four added libraries by source URL and SHA-256. scripts/build-codecs.mjs assembles all five archives and the offline build script into Wattle-codec-sources.tar.gz. The build uses H.264 encoding, MP3 encoding, AV1 decoding and HDR tone mapping. HEVC decoding comes from FFmpeg itself. It excludes the many additional libraries in the previous external bundle. This is preparation for a future public binary release and does not by itself certify all binary redistribution requirements.
+
+Run node scripts/build-codecs.mjs to download, verify and build on x86-64 Linux. See the generated archive README for build dependencies. Test the converter using WATTLE_TEST_CODECS_DIR=/absolute/path/to/.cache/built-codecs/bin npm test. npm run codecs supplies the separate fixture generators used by the tests. The fixture tools are not part of the smaller converter build.

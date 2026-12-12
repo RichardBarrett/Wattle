@@ -1,0 +1,51 @@
+name: Prepare Linux packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential nasm autoconf automake libtool pkg-config meson ninja-build zlib1g-dev imagemagick squashfs-tools appstream desktop-file-utils xvfb libgtk-3-0 libnss3 libasound2t64 libgbm1
+      - run: npm ci
+      - run: npm run build
+      - name: Download separate test fixture tools
+        run: npm run codecs
+      - name: Build codecs and archive their sources
+        run: node scripts/build-codecs.mjs
+      - name: Exercise source-built conversion tools
+        env:
+          WATTLE_TEST_CODECS_DIR: ${{ github.workspace }}/.cache/built-codecs/bin
+        run: npm test
+      - name: Validate desktop metadata
+        run: |
+          desktop-file-validate data/*.desktop
+          appstreamcli validate --no-net data/*.metainfo.xml
+      - name: Test desktop shell
+        run: xvfb-run -a node_modules/.bin/electron scripts/smoke.cjs --ozone-platform=x11 --disable-gpu
+      - name: Assemble Linux packages
+        env:
+          WATTLE_BUILT_CODECS_DIR: ${{ github.workspace }}/.cache/built-codecs/bin
+        run: node scripts/package.mjs
+      - name: Archive matching browser codec sources
+        run: node scripts/browser-sources.mjs
+      - name: Archive application source
+        run: node scripts/source-release.mjs
+      - name: Generate checksums
+        run: cd release && sha256sum *.AppImage *.rpm *.deb *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: wattle-linux-release-candidate
+          path: release/
+          retention-days: 7
+          compression-level: 0

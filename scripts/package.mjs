@@ -32,6 +32,7 @@ const meta = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'));
 const { name, productName, version, main, type, description } = meta;
 const id = 'io.github.richardbarrett.Wattle';
 const codecs = await ensureCodecs();
+const sourceBuiltCodecs = Boolean(process.env.WATTLE_BUILT_CODECS_DIR);
 const release = join(project, 'release');
 mkdirSync(release, { recursive: true });
 const stage = mkdtempSync(join(release, '.pack-'));
@@ -65,6 +66,10 @@ function assemble() {
   for (const file of ['ffmpeg', 'ffprobe']) {
     copyFileSync(join(codecs, file), join(bin, file));
     chmodSync(join(bin, file), 0o755);
+  }
+  if (sourceBuiltCodecs) {
+    cpSync(join(codecs,'..','licenses'),join(code,'assets','codec-licenses'),{recursive:true});
+    copyFileSync(join(codecs,'..','BUILD-CONFIG.txt'),join(code,'assets','CODEC-BUILD-CONFIG.txt'));
   }
   copyFileSync(join(code, 'assets', 'icon.png'), join(appDir, icon));
   writeFileSync(

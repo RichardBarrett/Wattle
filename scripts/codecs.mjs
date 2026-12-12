@@ -1,6 +1,6 @@
 // Supply the same standalone x86-64 Linux tools for development and release.
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { download, matches, project } from './download.mjs';
 
@@ -24,6 +24,17 @@ async function verified(dir) {
 }
 
 export async function ensureCodecs() {
+  if (process.env.WATTLE_BUILT_CODECS_DIR) {
+    const dir = resolve(process.env.WATTLE_BUILT_CODECS_DIR);
+    const root = resolve(dir, '..');
+    for (const file of ['ffmpeg', 'ffprobe']) {
+      if (!existsSync(resolve(dir,file))) throw Error('Build the codec tools before packaging.');
+    }
+    if (!existsSync(resolve(root,'BUILD-CONFIG.txt')) || !existsSync(resolve(root,'licenses'))) {
+      throw Error('The source-built codec directory lacks its build configuration or licences.');
+    }
+    return dir;
+  }
   const dir = resolve(process.env.WATTLE_CODECS_DIR || resolve(project, '.cache', 'codecs'));
   if (await verified(dir)) return dir;
   // The override names an existing directory owned by the caller. Never replace its contents.

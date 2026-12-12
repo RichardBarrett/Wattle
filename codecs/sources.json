@@ -1,0 +1,7 @@
+[
+  {"name":"ffmpeg","archive":"ffmpeg.tar.gz","url":"https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/af226e2171027c5a85ea64a3f5e5f315307a54eb","sha256":"fc5b8d8eb492957e90d2fd7043237601c2e31f0d5f0e10157406402a1cf130b5"},
+  {"name":"x264","archive":"x264.tar.gz","url":"https://codeload.github.com/mirror/x264/tar.gz/c24e06c2e184345ceb33eb20a15d1024d9fd3497","sha256":"090d730e867fc63631782a1287974635d1237d0fa7c6fd1d09fd543620a56689"},
+  {"name":"lame","archive":"lame-3.100.tar.gz","url":"https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz","sha256":"ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"},
+  {"name":"dav1d","archive":"dav1d.tar.gz","url":"https://codeload.github.com/videolan/dav1d/tar.gz/0664c109d1b85503bc32bf89920f951cacf5702e","sha256":"fe705376b0acc7f77c9d08559026e9dcb39a6de3211799ed2d32977ba9060916"},
+  {"name":"zimg","archive":"zimg.tar.gz","url":"https://codeload.github.com/sekrit-twc/zimg/tar.gz/ef19c4adcfda6e8b4af57aa9dc640e48f6306c35","sha256":"5fbcf1784c0883dd97cce3daa543b108f69e8f400e18ea58a50a8d6285456483"}
+]
