@@ -14,7 +14,7 @@ The older development fixture tools downloaded by npm run codecs come from the F
 
 ## Packaging helpers
 
-The portable package uses [AppImage type 2 runtime 20251108](https://github.com/AppImage/type2-runtime/releases/tag/20251108). Its redistribution terms and source are available in that upstream release. Native packages are built with [nFPM 2.49.2](https://github.com/goreleaser/nfpm/releases/tag/v2.49.2), which is a build-only helper. Binary packaging retains Electron's own third-party notices. Source archive download links must remain beside installer downloads.
+The portable package uses [AppImage type 2 runtime 20251108](https://github.com/AppImage/type2-runtime/releases/tag/20251108). Its MIT licence is included as assets/AppImage-LICENSE.txt. The browser source bundle also contains the runtime source, its libfuse patch, and the libfuse and squashfuse sources pinned by its build script. Native packages are built with [nFPM 2.49.2](https://github.com/goreleaser/nfpm/releases/tag/v2.49.2), which is a build-only helper. Binary packaging retains Electron's own third-party notices. Source archive download links must remain beside installer downloads.
 
 ## WhatsApp
 
