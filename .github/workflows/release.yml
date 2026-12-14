@@ -1,0 +1,100 @@
+name: Publish Linux release
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/release.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-linux-release
+  cancel-in-progress: false
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential nasm autoconf automake libtool pkg-config meson ninja-build zlib1g-dev imagemagick squashfs-tools appstream desktop-file-utils xvfb libgtk-3-0 libnss3 libasound2t64 libgbm1
+      - run: npm ci
+      - name: Compile committed sources
+        run: npx tsc -p tsconfig.json
+      - name: Download separate test fixture tools
+        run: npm run codecs
+      - name: Restore verified source-build outputs
+        id: codecs-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            .cache/built-codecs/bin
+            .cache/built-codecs/licenses
+            .cache/built-codecs/BUILD-CONFIG.txt
+          key: codecs-${{ runner.os }}-ubuntu24-${{ hashFiles('codecs/**') }}
+      - name: Build codecs and archive their sources
+        if: steps.codecs-cache.outputs.cache-hit != 'true'
+        run: node scripts/build-codecs.mjs
+      - name: Archive sources for cached codecs
+        if: steps.codecs-cache.outputs.cache-hit == 'true'
+        run: node scripts/build-codecs.mjs --download-only
+      - name: Exercise source-built conversion tools
+        env:
+          WATTLE_TEST_CODECS_DIR: ${{ github.workspace }}/.cache/built-codecs/bin
+        run: npm test
+      - name: Validate desktop metadata
+        run: |
+          desktop-file-validate data/*.desktop
+          appstreamcli validate --no-net data/*.metainfo.xml
+      - name: Configure Electron sandbox helper on the isolated runner
+        run: |
+          node -p "require('electron')"
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Test desktop shell
+        run: xvfb-run -a node_modules/.bin/electron scripts/smoke.cjs --ozone-platform=x11 --disable-gpu
+      - name: Assemble Linux packages
+        env:
+          WATTLE_BUILT_CODECS_DIR: ${{ github.workspace }}/.cache/built-codecs/bin
+        run: node scripts/package.mjs
+      - name: Archive matching browser codec sources
+        run: node scripts/browser-sources.mjs
+      - name: Archive application source
+        run: node scripts/source-release.mjs
+      - name: Generate checksums
+        run: cd release && sha256sum *.AppImage *.rpm *.deb *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: wattle-linux-release-candidate
+          path: release/
+          retention-days: 7
+          compression-level: 0
+      - name: Publish approved release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY_RELEASE'
+          import json, pathlib, re
+          version = json.loads(pathlib.Path('package.json').read_text())['version']
+          if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+              raise SystemExit('Expected a stable numeric version')
+          changelog = pathlib.Path('CHANGELOG.md').read_text()
+          section = changelog.split('## ' + version + ' ', 1)[1].split('\n', 1)[1].split('\n## ', 1)[0].strip()
+          notes = section + '\n\nLinux x86-64 installers are attached below. Source archives and SHA256SUMS are included. Wattle is an independent client and is not affiliated with WhatsApp or Meta.\n'
+          pathlib.Path('release/RELEASE-NOTES.md').write_text(notes)
+          PY_RELEASE
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to replace published files." >&2
+            exit 1
+          fi
+          gh release create "$tag" release/*.AppImage release/*.rpm release/*.deb release/*.tar.gz release/SHA256SUMS release/SOURCE-SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Wattle $version" --notes-file release/RELEASE-NOTES.md --latest
