@@ -18,16 +18,16 @@
       </div>
       <span id="identity">WhatsApp Web</span><span id="count" hidden></span>
       <div class="space"></div>
-      <button data-action="media" id="media" title="Prepare media (Ctrl+M)" aria-pressed="false">
-        <i data-icon="media"></i>Prepare media<span id="busy" hidden></span>
-      </button>
-      <button data-action="reload" title="Reload WhatsApp (Ctrl+R)" aria-label="Reload WhatsApp">
+      <button data-action="reload" title="Refresh" aria-label="Refresh">
         <i data-icon="reload"></i>
+      </button>
+      <button data-action="media" id="media" title="Prepare media" aria-label="Prepare media" aria-pressed="false">
+        <i data-icon="tools"></i><span id="busy" hidden></span>
       </button>
       <button
         data-action="settings"
         id="settings"
-        title="Settings (Ctrl+,)"
+        title="Settings"
         aria-pressed="false"
         aria-label="Settings"
       >
@@ -136,11 +136,24 @@
             <button data-theme="dark"><i data-icon="moon"></i>Dark</button>
           </div>
           <div class="row">
-            <span>Chat zoom</span>
+            <span>UI zoom</span>
             <div id="zoom">
               <button data-zoom="-5" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
               <button data-zoom="0" title="Reset zoom"></button>
               <button data-zoom="5" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+            </div>
+          </div>
+          <div class="accent-options">
+            <span id="accentLabel">Accent colour</span>
+            <div id="accents" role="group" aria-labelledby="accentLabel">
+              <button data-accent="red" aria-label="Red" title="Red" aria-pressed="false"></button>
+              <button data-accent="orange" aria-label="Orange" title="Orange" aria-pressed="false"></button>
+              <button data-accent="yellow" aria-label="Yellow" title="Yellow" aria-pressed="false"></button>
+              <button data-accent="green" aria-label="Green" title="Green" aria-pressed="false"></button>
+              <button data-accent="blue" aria-label="Blue" title="Blue" aria-pressed="false"></button>
+              <button data-accent="indigo" aria-label="Indigo" title="Indigo" aria-pressed="false"></button>
+              <button data-accent="purple" aria-label="Purple" title="Purple" aria-pressed="false"></button>
+              <button data-accent="pink" aria-label="Pink" title="Pink" aria-pressed="false"></button>
             </div>
           </div>
           <section class="group">

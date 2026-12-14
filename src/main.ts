@@ -39,6 +39,7 @@ app.commandLine.appendSwitch('class', 'io.github.richardbarrett.Wattle');
 app.enableSandbox();
 const root = join(__dirname, '..');
 const localPage = pathToFileURL(join(root, 'ui', 'index.html')).href;
+const drawerPage = localPage + '?drawer=1';
 const icon = join(root, 'assets', 'icon.png');
 const saved = join(app.getPath('userData'), 'wattle.json');
 const launcher: Launcher = {
@@ -53,6 +54,10 @@ const codecDir = app.isPackaged
 
 let win: BrowserWindow;
 let web: WebContentsView;
+let drawer: WebContentsView;
+let tooltip: WebContentsView;
+let tooltipReady = false;
+let tooltipText = "";
 let tray: Tray | undefined;
 let queue: MediaQueue;
 let prefs = { ...defaults };
@@ -109,7 +114,7 @@ function saveSoon() {
 }
 function announce() {
   if (quitting || !uiReady || !alive() || !queue) return;
-  win.webContents.send('wattle:state', {
+  const state = {
     prefs,
     panel,
     status,
@@ -123,7 +128,9 @@ function announce() {
     auto,
     shortcut,
     codecs: existsSync(join(codecDir, 'ffmpeg')) && existsSync(join(codecDir, 'ffprobe')),
-  });
+  };
+  win.webContents.send('wattle:state', state);
+  if (drawer && !drawer.webContents.isDestroyed()) drawer.webContents.send('wattle:state', state);
 }
 function layout() {
   if (!web || !alive()) return;
@@ -132,17 +139,22 @@ function layout() {
   web.setBounds({
     x: 0,
     y: top,
-    width: Math.max(1, width - (!cinematic && panel ? drawerWidth : 0)),
+    width: Math.max(1, width),
     height: Math.max(1, height - top),
   });
   web.setVisible(status === 'ready');
+  if (drawer) {
+    drawer.setBounds({x:Math.max(0,width-drawerWidth), y:top, width:Math.min(drawerWidth,width), height:Math.max(1,height-top)});
+    drawer.setVisible(Boolean(panel && !cinematic));
+  }
+  hideTooltip();
 }
 function toggle(p: typeof panel) {
   if (cinematic) return;
   panel = panel === p ? null : p;
   layout();
   announce();
-  if (panel) win.webContents.focus();
+  if (panel) drawer.webContents.focus();
   else if (status === 'ready') web.webContents.focus();
 }
 function present() {
@@ -251,10 +263,36 @@ function keyBindings(wc: WebContents) {
 function local(event: IpcMainEvent | IpcMainInvokeEvent) {
   return (
     alive() &&
-    event.sender === win.webContents &&
-    event.senderFrame === win.webContents.mainFrame &&
-    event.senderFrame.url === localPage
+    ((event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url === localPage) ||
+     (drawer && event.sender === drawer.webContents && event.senderFrame === drawer.webContents.mainFrame && event.senderFrame.url === drawerPage))
   );
+}
+function hideTooltip() {
+  tooltipText = '';
+  tooltip?.setVisible(false);
+}
+function showTooltip(event: IpcMainInvokeEvent, data: unknown) {
+  if (!tooltip || !tooltipReady || !data || typeof data !== 'object') { hideTooltip(); return; }
+  const d = data as {text?: unknown; x?: unknown; y?: unknown};
+  if (typeof d.text !== 'string' || d.text.length > 160 || ![d.x,d.y].every(v => typeof v === 'number' && Number.isFinite(v))) return;
+  const text = d.text.trim();
+  if (!text) { hideTooltip(); return; }
+  const inDrawer = event.sender === drawer?.webContents;
+  tooltipText = text;
+  // Measure the rendered label and its CSS padding in the tooltip's own document.
+  void tooltip.webContents.executeJavaScript(`(() => {
+    const label = document.getElementById('text');
+    label.textContent = ${JSON.stringify(text)};
+    return Math.ceil(label.getBoundingClientRect().width) + 4;
+  })()`).then((measured: number)=>{
+    if (tooltipText !== text || !alive() || !Number.isFinite(measured)) return;
+    const {width,height} = win.getContentBounds();
+    const tipWidth = Math.max(20, Math.min(340, measured));
+    const x = Math.max(2, Math.min(width-tipWidth-2, Number(d.x)+(inDrawer?Math.max(0,width-drawerWidth):0)));
+    const y = Math.max(0, Math.min(height-32, Number(d.y)+(inDrawer?titleHeight:0)+4));
+    tooltip.setBounds({x:Math.round(x),y:Math.round(y),width:Math.round(tipWidth),height:32});
+    tooltip.setVisible(true);
+  }).catch(hideTooltip);
 }
 function setupActions() {
   ipcMain.on('wattle:drag', (e, id) => {
@@ -267,6 +305,9 @@ function setupActions() {
     if (!local(e)) throw Error('Unavailable');
     try {
       switch (action) {
+        case 'tooltip':
+          showTooltip(e, value);
+          break;
         case 'ready':
           uiReady = true;
           announce();
@@ -391,6 +432,22 @@ function start() {
   queue = new MediaQueue(join(app.getPath('userData'), 'PreparedMedia'), codecDir, announce);
   web = createWhatsApp(win, () => prefs, change);
   win.contentView.addChildView(web);
+  drawer = new WebContentsView({webPreferences:{preload:join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false,navigateOnDragDrop:false}});
+  win.contentView.addChildView(drawer);
+  drawer.setVisible(false);
+  drawer.webContents.on('will-navigate',e=>e.preventDefault());
+  drawer.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  drawer.webContents.on('did-finish-load',announce);
+  keyBindings(drawer.webContents);
+  tooltip = new WebContentsView({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+  tooltip.setBackgroundColor('#00000000');
+  win.contentView.addChildView(tooltip);
+  tooltip.setVisible(false);
+  tooltip.webContents.on('will-navigate',e=>e.preventDefault());
+  tooltip.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  tooltip.webContents.on('did-finish-load',()=>{tooltipReady=true;});
+  void tooltip.webContents.loadURL(pathToFileURL(join(root,'ui','tooltip.html')).href);
+  void drawer.webContents.loadURL(drawerPage);
   layout();
   setupActions();
   const page = web.webContents;
@@ -405,6 +462,10 @@ function start() {
   });
   page.on('render-process-gone', () => {
     if (!quitting) setStatus('failed');
+  });
+  page.on('did-finish-load', () => {
+    unread = parseUnread(page.getTitle());
+    updateTray(); announce();
   });
   page.on('page-title-updated', (_event, title) => {
     const count = parseUnread(title);
@@ -433,7 +494,12 @@ function start() {
     layout();
     saveSoon();
   });
+  win.on('focus', () => {
+    if (!web.webContents.isDestroyed()) unread = parseUnread(web.webContents.getTitle());
+    updateTray(); announce();
+  });
   win.on('move', saveSoon);
+  win.on('blur', hideTooltip);
   win.on('maximize', () => {
     announce();
     saveSoon();
@@ -457,6 +523,7 @@ function start() {
   });
   win.on('closed', () => {
     if (!page.isDestroyed()) page.close();
+    for (const v of [drawer,tooltip]) if(v && !v.webContents.isDestroyed()) v.webContents.close();
   });
   win.once('ready-to-show', () => {
     if (!process.argv.includes('--hidden') || !tray) present();
@@ -471,6 +538,7 @@ else {
   app.on('activate', () => present());
   app.on('before-quit', () => {
     quitting = true;
+    app.setBadgeCount(0);
     clearTimeout(sizeTimer);
     persist();
   });

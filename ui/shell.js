@@ -2,6 +2,7 @@
 const $ = (q) => document.querySelector(q);
 const all = (q) => document.querySelectorAll(q);
 const paths = {
+  tools: 'M17 9V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5M3 15l4-4 4 4 2-2M8 7a1 1 0 1 1-2 0 1 1 0 1 1 2 0Zm7 5 .5-1h3l.5 1 1 .6 1.2-.1 1.5 2.6-.7 1v1.2l.7 1-1.5 2.6-1.2-.1-1 .6-.5 1h-3l-.5-1-1-.6-1.2.1-1.5-2.6.7-1v-1.2l-.7-1 1.5-2.6 1.2.1ZM19 16.8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   media:
     'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 3 3 5-6 5 6M9 8a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 1 1 9 8Z',
   settings:
@@ -47,7 +48,28 @@ function icon(name) {
   return i;
 }
 all('i[data-icon]').forEach((i) => i.replaceWith(icon(i.dataset.icon)));
+all('button').forEach(b => {if (!b.textContent.trim() && b.querySelector('i')) b.classList.add('icon-button');});
 
+const drawerMode = new URLSearchParams(location.search).has('drawer');
+if (drawerMode) document.documentElement.dataset.drawer = 'true';
+function installTooltip(button) {
+  button.dataset.tooltip = button.title;
+  button.removeAttribute('title');
+  const show = () => {
+    const label = button.dataset.tooltip?.trim();
+    if (!label || button.disabled) return;
+    const box = button.getBoundingClientRect();
+    window.wattle.action('tooltip', {text:label, x:box.x, y:box.bottom}).catch(()=>{});
+  };
+  const hide = () => window.wattle.action('tooltip', null).catch(()=>{});
+  button.addEventListener('mouseenter', show);
+  button.addEventListener('mouseleave', hide);
+  button.addEventListener('focus', () => {if(button.matches(':focus-visible'))show();});
+  button.addEventListener('blur', hide);
+  button.addEventListener('click', hide);
+}
+all('[title]').forEach(installTooltip);
+window.addEventListener('blur', () => window.wattle.action('tooltip', null).catch(()=>{}));
 let state, toastTimer;
 function notice(message) {
   if (!message) return;
@@ -69,6 +91,7 @@ function act(key, value) {
     .catch(() => notice('Could not complete this action.'));
 }
 for (const b of all('[data-action]')) b.onclick = () => act(b.dataset.action);
+for (const b of all('button[data-accent]')) b.onclick = () => act('prefs', { accent: b.dataset.accent });
 for (const b of all('[data-theme]')) b.onclick = () => act('prefs', { theme: b.dataset.theme });
 for (const b of all('[data-zoom]'))
   b.onclick = () => act('prefs', { zoom: +b.dataset.zoom ? state.prefs.zoom + +b.dataset.zoom : 100 });
@@ -159,11 +182,14 @@ function fileCard(f) {
     info,
     button(['working', 'queued'].includes(f.status) ? 'Cancel' : 'Remove', 'close', 'remove', f.id, false),
   );
+  row.querySelectorAll('[title]').forEach(installTooltip);
   return row;
 }
 function paint(s) {
   const previous = state;
   state = s;
+  document.documentElement.dataset.accent = s.prefs.accent || 'green';
+  for (const b of all('button[data-accent]')) b.setAttribute('aria-pressed', String(b.dataset.accent === s.prefs.accent));
   if (previous?.panel !== s.panel) {
     $('aside').hidden = !s.panel;
     $('#toast').hidden = true;
@@ -182,8 +208,8 @@ function paint(s) {
   }
   if (previous?.maximised !== s.maximised) {
     const b = $('#maximise');
-    b.title = s.maximised ? 'Restore' : 'Maximise';
-    b.setAttribute('aria-label', b.title);
+    b.dataset.tooltip = s.maximised ? 'Restore' : 'Maximise';
+    b.setAttribute('aria-label', b.dataset.tooltip);
     b.replaceChildren(icon(s.maximised ? 'restore' : 'maximise'));
   }
   $('#count').hidden = !s.unread;

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3 — 2026-12-14
+
+- Add circular icon feedback, immediate styled tooltips and an image-and-cog icon for Prepare media.
+- Add saved accent colours with active swatches.
+- Rename Chat zoom to UI zoom and remove shortcut hints from top-bar tooltips.
+- Measure tooltips from their rendered text for equal horizontal padding.
+- Keep the chat-list width stable when opening Wattle panels.
+- Refresh unread badges on focus and page load, and clear the launcher badge on exit.
+- Enable microphone and camera access by default while preserving saved preferences.
+
 ## 1.0.2 — 2026-12-13
 
 - Build a smaller conversion tool bundle from five pinned source archives.

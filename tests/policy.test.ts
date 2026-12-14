@@ -26,12 +26,17 @@ test('only official top-level pages stay in the web view', () => {
 });
 test('preferences have typed defaults and a bounded zoom', () => {
   assert.deepEqual(sanitise({ camera: 'yes', other: true, theme: 'random', zoom: NaN }), defaults);
+  assert.equal(sanitise({ accent: 'purple' }).accent, 'purple');
+  assert.equal(sanitise({ accent: 'invalid' }).accent, defaults.accent);
   assert.equal(sanitise({ zoom: 9999 }).zoom, 150);
   assert.equal(sanitise({ zoom: 0 }).zoom, 75);
 });
 test('capture requires permission for every device', () => {
-  assert.equal(permitted(defaults, 'media', ['audio']), false);
-  const audio = { ...defaults, microphone: true };
+  assert.ok(permitted(defaults, 'media', ['audio', 'video']));
+  const disabled = sanitise({ microphone: false, camera: false });
+  assert.ok(!permitted(disabled, 'media', ['audio']));
+  assert.ok(!permitted(disabled, 'media', ['video']));
+  const audio = { ...disabled, microphone: true };
   assert.ok(permitted(audio, 'media', ['audio']));
   assert.ok(!permitted(audio, 'media', ['video', 'audio']));
   assert.ok(!permitted(audio, 'media', []));

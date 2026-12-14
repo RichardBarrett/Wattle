@@ -36,6 +36,9 @@
     <content_attribute id="social-contacts">intense</content_attribute>
   </content_rating>
   <releases>
+    <release version="1.0.3" date="2026-12-14">
+      <description><p>Improves toolbar icons and tooltips, adds accent colours, keeps the chat list stable when opening panels, and refreshes unread badges.</p></description>
+    </release>
     <release version="1.0.2" date="2026-12-13">
       <description><p>Adds source-built media conversion tools with matching source archives.</p></description>
     </release>

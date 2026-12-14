@@ -12,6 +12,7 @@
   --drop: #f5fbf8;
   --border: #89baaa;
   --switch: #afbbb6;
+  --switch-on: #118361;
   --warn: #a04122;
 }
 @media (prefers-color-scheme: dark) {
@@ -135,15 +136,9 @@ i svg {
   height: 18px;
 }
 #media {
-  padding: 0 13px 0 11px;
-  margin-right: 4px;
-  background: var(--tint);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-#media:hover {
-  box-shadow: inset 0 0 0 1px var(--border);
+  position: relative;
+  width: 34px;
+  padding: 0;
 }
 #media[aria-pressed='true'],
 #settings[aria-pressed='true'],
@@ -152,6 +147,9 @@ i svg {
   color: var(--surface);
 }
 #busy {
+  position: absolute;
+  top: 3px;
+  right: 3px;
   width: 7px;
   height: 7px;
   background: #f5b223;
@@ -307,7 +305,7 @@ input[role='switch'] {
   transition: background 0.14s;
 }
 input[role='switch']:checked {
-  background: #118361;
+  background: var(--switch-on);
 }
 input[role='switch']:disabled {
   opacity: 0.4;
@@ -558,3 +556,47 @@ progress {
     animation: none;
   }
 }
+
+/* Match the circular action feedback used by the WhatsApp sidebar. */
+header button, .heading button, #zoom button { border-radius: 50%; }
+header button { width: 34px; height: 34px; }
+header button:hover { background: rgba(128,128,128,.2); }
+.accent-options { margin-top: 18px; }
+#accents { display: flex; gap: 10px; padding: 12px 4px 6px; flex-wrap: wrap; }
+#accents button { position:relative; width:26px; min-width:26px; height:26px; border-radius:50%; padding:0; }
+#accents button[aria-pressed='true'] { outline:2px solid var(--text); outline-offset:3px; }
+#accents button[aria-pressed='true']::after { content:'✓'; display:grid; place-items:center; width:15px; height:15px; font-size:12px; font-weight:bold; border-radius:50%; color:var(--text); background:var(--surface); }
+html[data-drawer] header, html[data-drawer] #loading { display:none !important; }
+html[data-drawer] main { position:absolute; inset:0; height:100vh; }
+html[data-drawer] aside { width:100%; height:100%; }
+html[data-accent="red"] { --accent-hue:4; }
+#accents [data-accent="red"] { background:#e65b55; }
+html[data-accent="orange"] { --accent-hue:26; }
+#accents [data-accent="orange"] { background:#eb8a3b; }
+html[data-accent="yellow"] { --accent-hue:45; }
+#accents [data-accent="yellow"] { background:#e4b633; }
+html[data-accent="green"] { --accent-hue:158; }
+#accents [data-accent="green"] { background:#19aa7b; }
+html[data-accent="blue"] { --accent-hue:207; }
+#accents [data-accent="blue"] { background:#428fdc; }
+html[data-accent="indigo"] { --accent-hue:235; }
+#accents [data-accent="indigo"] { background:#6968d8; }
+html[data-accent="purple"] { --accent-hue:275; }
+#accents [data-accent="purple"] { background:#ad63db; }
+html[data-accent="pink"] { --accent-hue:331; }
+#accents [data-accent="pink"] { background:#e366a2; }
+html[data-accent]:not([data-accent='green']) {
+ --switch-on:hsl(var(--accent-hue) 56% 38%);
+ --bg:hsl(var(--accent-hue) 20% 97%); --text:hsl(var(--accent-hue) 20% 15%); --dim:hsl(var(--accent-hue) 10% 40%);
+ --line:hsl(var(--accent-hue) 15% 87%); --accent:hsl(var(--accent-hue) 64% 32%); --hover:hsl(var(--accent-hue) 20% 94%);
+ --tint:hsl(var(--accent-hue) 45% 93%); --tile:hsl(var(--accent-hue) 45% 82%); --drop:hsl(var(--accent-hue) 40% 97%); --border:hsl(var(--accent-hue) 30% 62%);
+}
+@media(prefers-color-scheme:dark) {
+ html[data-accent]:not([data-accent='green']) {
+  --surface:hsl(var(--accent-hue) 18% 12%); --bg:hsl(var(--accent-hue) 18% 9%); --text:hsl(var(--accent-hue) 20% 95%); --dim:hsl(var(--accent-hue) 15% 72%);
+  --line:hsl(var(--accent-hue) 15% 24%); --accent:hsl(var(--accent-hue) 64% 75%); --hover:hsl(var(--accent-hue) 20% 19%);
+  --tint:hsl(var(--accent-hue) 35% 18%); --tile:hsl(var(--accent-hue) 35% 28%); --drop:hsl(var(--accent-hue) 30% 14%); --border:hsl(var(--accent-hue) 30% 38%);
+ }
+}
+
+.icon-button { border-radius:50%; }

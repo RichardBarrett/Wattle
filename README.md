@@ -4,7 +4,7 @@
 
 [Source](https://github.com/RichardBarrett/Wattle) · [Issues](https://github.com/RichardBarrett/Wattle/issues) · [Privacy](PRIVACY.md) · [MIT licence](LICENSE)
 
-Version 1.0.2 prepares installable Linux packages with source-built codec tools. Download published versions from [GitHub Releases](https://github.com/RichardBarrett/Wattle/releases). Wattle is not yet listed on Flathub.
+The source on this branch is version 1.0.3, with updated toolbar controls, accent colours and stable panel layout. Published installers currently remain at version 1.0.2, with source-built codec tools. Download published versions from [GitHub Releases](https://github.com/RichardBarrett/Wattle/releases). Wattle is not yet listed on Flathub.
 
 Wattle is an independent Linux desktop app for your existing WhatsApp account. It opens the official WhatsApp Web site inside Electron. A separate desktop panel prepares media on your computer. You can use Wattle without VS Code, Node, ChatGPT, a paid API or a separate FFmpeg installation.
 
@@ -41,13 +41,13 @@ If FUSE cannot mount the AppImage, run `./Wattle-1.0.2-x86_64.AppImage --appimag
 3. Leave **Stay logged in** enabled for persistent sign-in. Give WhatsApp time to sync chats. WhatsApp determines which history is available and when to relink.
 4. To disconnect, use WhatsApp Web’s **Log out** or remove the linked device on your phone. Quitting or uninstalling Wattle does not explicitly log you out.
 
-Wattle uses its own browser profile. It does not import your ZapZap session. The WhatsApp page has no Node.js integration or local app bridge. Camera and microphone access start off and can be approved when requested. External web links ask before opening in the default browser. Wattle has no analytics, AI calls or automated message sending.
+Wattle uses its own browser profile. It does not import your ZapZap session. The WhatsApp page has no Node.js integration or local app bridge. Camera and microphone access are enabled by default for WhatsApp Web and can be disabled in Wattle settings. Operating-system permissions still apply. External web links ask before opening in the default browser. Wattle has no analytics, AI calls or automated message sending.
 
 ## Share a file
 
 For an ordinary attachment, use WhatsApp’s **+** menu, drag the file into a chat, or paste an image with **Ctrl+V**. Use **Document** to send an original file without media conversion.
 
-For files WhatsApp might reject, click **Prepare media** or press **Ctrl+M**. Drop files on the panel or choose them with the file picker. Wattle checks them locally and converts when needed. Drag the ready file from the panel to the open chat. Review it and press **Send** in WhatsApp. You can instead **Save copy** and attach from disk, which also works when a desktop blocks cross-window dragging.
+For files WhatsApp might reject, click the image-and-cog **Prepare media** icon in the title bar, or press **Ctrl+M**. Drop files on the panel or choose them with the file picker. Wattle checks them locally and converts when needed. Drag the ready file from the panel to the open chat. Review it and press **Send** in WhatsApp. You can instead **Save copy** and attach from disk, which also works when a desktop blocks cross-window dragging.
 
 | What you select in Prepare media | What happens |
 | --- | --- |
@@ -72,7 +72,7 @@ The converter never edits selected inputs. Temporary copies live in the private 
 | Close window | Ctrl+W |
 | Quit, even if tray mode is on | Ctrl+Q |
 
-Settings controls the light, dark or system theme. Set WhatsApp’s theme to its system default if it overrides the desktop colour scheme. Enable notifications in WhatsApp and in your desktop’s notification settings. The unread count follows WhatsApp’s window title. The title bar and tray show unread activity even on desktops without launcher badges.
+Settings controls the light, dark or system theme and Wattle’s accent colour. The eight swatches show the current choice with an outline and checkmark. Opening a panel overlays the chat area without changing the chat-list width. Set WhatsApp’s theme to its system default if it overrides the desktop colour scheme. Enable notifications in WhatsApp and in your desktop’s notification settings. The unread count follows WhatsApp’s window title. The title bar and tray show unread activity even on desktops without launcher badges.
 
 Tray behaviour and start at login are opt-in. Some GNOME sessions hide tray icons without an AppIndicator extension. Reopening Wattle restores the existing window. Moving a portable file requires re-adding the shortcut and re-enabling startup. Settings and sign-in state are under `$XDG_CONFIG_HOME/Wattle`, usually `~/.config/Wattle`. Keep this directory private.
 

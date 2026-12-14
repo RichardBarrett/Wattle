@@ -24,9 +24,12 @@ export function externalURL(address: string): URL | null {
   return null;
 }
 
+export const accents = ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'purple', 'pink'] as const;
+export type Accent = (typeof accents)[number];
 export type Theme = 'light' | 'dark' | 'system';
 export interface Preferences {
   theme: Theme;
+  accent: Accent;
   notifications: boolean;
   closeToTray: boolean;
   minimiseToTray: boolean;
@@ -36,11 +39,12 @@ export interface Preferences {
 }
 export const defaults: Preferences = {
   theme: 'system',
+  accent: 'green',
   notifications: true,
   closeToTray: false,
   minimiseToTray: false,
-  microphone: false,
-  camera: false,
+  microphone: true,
+  camera: true,
   zoom: 100,
 };
 export function sanitise(raw: unknown): Preferences {
@@ -51,6 +55,7 @@ export function sanitise(raw: unknown): Preferences {
     const value = data[key];
     if (typeof value === 'boolean') next[key] = value;
   }
+  if (accents.includes(data.accent as Accent)) next.accent = data.accent as Accent;
   if (data.theme === 'light' || data.theme === 'dark') next.theme = data.theme;
   if (typeof data.zoom === 'number' && Number.isFinite(data.zoom))
     next.zoom = Math.min(150, Math.max(75, Math.round(data.zoom)));
