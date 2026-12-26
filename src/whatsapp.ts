@@ -7,6 +7,7 @@ export function createWhatsApp(
   grant: (changes: Partial<Preferences>) => void,
 ) {
   const ses = session.fromPartition('persist:whatsapp');
+  ses.setSpellCheckerEnabled(true);
   // WhatsApp's version parser treats Wattle/1.0.0 before Chrome as an
   // obsolete browser. Keep Chromium and Electron's actual version tokens.
   ses.setUserAgent(ses.getUserAgent().replace(/ Wattle\/\S+/i, ''));
@@ -14,6 +15,7 @@ export function createWhatsApp(
     webPreferences: {
       session: ses,
       sandbox: true,
+      spellcheck: true,
       nodeIntegration: false,
       contextIsolation: true,
       webSecurity: true,
@@ -107,6 +109,21 @@ export function createWhatsApp(
     // Keep WhatsApp's in-page menus and add native editing where appropriate.
     if (!p.isEditable && !p.selectionText && !p.linkURL) return;
     const items: Electron.MenuItemConstructorOptions[] = [];
+    if (p.isEditable && p.misspelledWord) {
+      for (const suggestion of p.dictionarySuggestions) {
+        items.push({
+          label: suggestion.replaceAll('&', '&&'),
+          click: () => { if (!page.isDestroyed()) page.replaceMisspelling(suggestion); },
+        });
+      }
+      if (!p.dictionarySuggestions.length) items.push({ label: 'No spelling suggestions', enabled: false });
+      const word = p.misspelledWord;
+      items.push({
+        label: 'Add to dictionary',
+        click: () => { if (!page.isDestroyed()) ses.addWordToSpellCheckerDictionary(word); },
+      });
+      items.push({ type: 'separator' });
+    }
     if (p.linkURL && (trusted(p.linkURL) || externalURL(p.linkURL))) {
       items.push({ label: 'Copy link', click: () => clipboard.writeText(p.linkURL) });
     }

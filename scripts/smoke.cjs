@@ -28,6 +28,7 @@ app.whenReady().then(async()=>{
   assert.equal(await ui.executeJavaScript('state.panel'),'settings');
   assert.equal(page.getLastWebPreferences().nodeIntegration,false);
   assert.equal(page.getLastWebPreferences().sandbox,true);
+  assert.equal(page.session.isSpellCheckerEnabled(),true);
   assert.equal(page.getLastWebPreferences().preload,undefined);
   console.log('Desktop window, local bridge, panels and remote isolation passed.');
   app.quit();

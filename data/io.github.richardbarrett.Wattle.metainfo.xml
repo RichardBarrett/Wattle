@@ -36,6 +36,9 @@
     <content_attribute id="social-contacts">intense</content_attribute>
   </content_rating>
   <releases>
+    <release version="1.0.5" date="2026-12-14">
+      <description><p>Adds spelling suggestions and Add to dictionary to the message input’s context menu.</p></description>
+    </release>
     <release version="1.0.4" date="2026-12-14">
       <description><p>Adds a setting to start Wattle minimised at login while keeping the window available from the taskbar.</p></description>
     </release>

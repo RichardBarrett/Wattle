@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5 — 2026-12-14
+
+- Enable built-in spell-checking in the WhatsApp view.
+- Add right-click spelling suggestions and Add to dictionary.
+- Document local spelling checks and dictionary downloads.
+
 ## 1.0.4 — 2026-12-14
 
 - Add Start minimised alongside Start at login.

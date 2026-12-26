@@ -8,6 +8,8 @@ Preparing media invokes FFmpeg and FFprobe on your computer. Selected files are 
 
 Camera and microphone access for WhatsApp Web is enabled by default. Capture begins only when requested by WhatsApp, and operating-system permissions still apply. You can disable either device in Settings. Existing saved choices are preserved. Turning either off reloads the page to stop capture. The clipboard is accessed through explicit user interactions such as paste. External web links require confirmation before opening in your default browser.
 
+Spelling is checked locally using Electron’s built-in dictionaries. Dictionary files are downloaded from Google’s CDN by default; typed words and messages are not sent there for spell-checking. Words you add to the dictionary stay in Wattle’s local profile.
+
 Ordinary installations store the profile under $XDG_CONFIG_HOME/Wattle, typically ~/.config/Wattle. Uninstalling the executable does not erase that profile. Log out through WhatsApp or remove the linked device on your phone to revoke its access.
 
 When you use GitHub to download releases, report issues or contribute, GitHub processes those interactions under its own policies. Avoid including messages, contact details, phone numbers, QR codes or your browser profile in public reports.
