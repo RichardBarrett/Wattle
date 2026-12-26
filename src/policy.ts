@@ -33,6 +33,7 @@ export interface Preferences {
   notifications: boolean;
   closeToTray: boolean;
   minimiseToTray: boolean;
+  startMinimised: boolean;
   microphone: boolean;
   camera: boolean;
   zoom: number;
@@ -43,6 +44,7 @@ export const defaults: Preferences = {
   notifications: true,
   closeToTray: false,
   minimiseToTray: false,
+  startMinimised: false,
   microphone: true,
   camera: true,
   zoom: 100,
@@ -51,7 +53,7 @@ export function sanitise(raw: unknown): Preferences {
   const next = { ...defaults };
   if (!raw || typeof raw !== 'object') return next;
   const data = raw as Record<string, unknown>;
-  for (const key of ['notifications', 'closeToTray', 'minimiseToTray', 'microphone', 'camera'] as const) {
+  for (const key of ['notifications', 'closeToTray', 'minimiseToTray', 'startMinimised', 'microphone', 'camera'] as const) {
     const value = data[key];
     if (typeof value === 'boolean') next[key] = value;
   }

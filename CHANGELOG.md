@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 — 2026-12-14
+
+- Add Start minimised alongside Start at login.
+- Keep startup minimisation separate from hiding to the tray.
+- Recognise existing startup entries and update them to the new startup command.
+
 ## 1.0.3 — 2026-12-14
 
 - Add circular icon feedback, immediate styled tooltips and an image-and-cog icon for Prepare media.

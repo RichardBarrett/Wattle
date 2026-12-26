@@ -65,6 +65,7 @@ let panel: 'media' | 'settings' | null = null;
 let status: 'connecting' | 'ready' | 'failed' = 'connecting';
 let unread = 0;
 let quitting = false;
+let startingMinimised = false;
 let uiReady = false;
 let cinematic = false;
 let sizeTimer: NodeJS.Timeout | undefined;
@@ -400,6 +401,7 @@ function start() {
   nativeTheme.themeSource = prefs.theme;
   Menu.setApplicationMenu(null);
   auto = isAutostartEnabled(launcher);
+  if (auto) setAutostart(launcher, true);
   shortcut = hasShortcut(launcher);
   win = new BrowserWindow({
     ...bounds,
@@ -508,8 +510,9 @@ function start() {
     announce();
     saveSoon();
   });
+  win.on('restore', () => { startingMinimised = false; });
   win.on('minimize', () => {
-    if (prefs.minimiseToTray && tray) win.hide();
+    if (prefs.minimiseToTray && tray && !startingMinimised) win.hide();
   });
   win.on('close', (event) => {
     persist();
@@ -526,7 +529,12 @@ function start() {
     for (const v of [drawer,tooltip]) if(v && !v.webContents.isDestroyed()) v.webContents.close();
   });
   win.once('ready-to-show', () => {
-    if (!process.argv.includes('--hidden') || !tray) present();
+    const startup = process.argv.includes('--startup') || process.argv.includes('--hidden');
+    if (process.argv.includes('--minimised') || (startup && prefs.startMinimised)) {
+      startingMinimised = true;
+      win.showInactive();
+      setTimeout(() => { if (alive() && startingMinimised) win.minimize(); }, 200);
+    } else if (!process.argv.includes('--hidden') || !tray) present();
   });
   void win.loadURL(localPage);
   connect();

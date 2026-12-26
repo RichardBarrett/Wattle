@@ -217,6 +217,7 @@ function paint(s) {
   $('#busy').hidden = !s.files.some((f) => f.status === 'working');
   $('#needTools').hidden = s.codecs;
   $('#startup').hidden = !s.packaged;
+  $('#startupMinimised').hidden = !s.packaged;
   $('#install').hidden = !s.portable || s.shortcut;
   $('#version').textContent = 'Wattle ' + s.version;
   for (const b of all('[data-theme]'))
@@ -227,7 +228,7 @@ function paint(s) {
   }
   for (const b of all('[data-pref]')) {
     b.checked = b.dataset.pref === 'auto' ? s.auto : s.prefs[b.dataset.pref];
-    b.disabled = !s.tray && b.dataset.pref.endsWith('ToTray');
+    b.disabled = (!s.tray && b.dataset.pref.endsWith('ToTray')) || (b.dataset.pref === 'startMinimised' && !s.auto);
   }
   $('#empty').hidden = !!s.files.length;
   $('#results').hidden = !s.files.length;

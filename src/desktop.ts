@@ -26,7 +26,7 @@ function command(executable: string, hidden: boolean): string {
     .replaceAll('%', '%%');
   // GIO checks the executable's existence before expanding %% in Exec.
   const prefix = executable.includes('%') ? '/usr/bin/env ' : '';
-  return `Exec=${prefix}"${quoted}"${hidden ? ' --hidden' : ''}`;
+  return `Exec=${prefix}"${quoted}"${hidden ? ' --startup' : ''}`;
 }
 
 function entry(l: Launcher, hidden: boolean): string {
@@ -60,7 +60,7 @@ function matches(l: Launcher, hidden: boolean): boolean {
   try {
     const lines = readFileSync(hidden ? startupPath(l) : shortcutPath(l), 'utf8').split(/\r?\n/);
     return (
-      lines.includes(command(l.executable, hidden)) &&
+      (lines.includes(command(l.executable, hidden)) || (hidden && lines.includes(command(l.executable, true).replace(/ --startup$/, ' --hidden')))) &&
       !lines.includes('Hidden=true') &&
       !(hidden ? lines.includes('X-GNOME-Autostart-enabled=false') : lines.includes('NoDisplay=true'))
     );

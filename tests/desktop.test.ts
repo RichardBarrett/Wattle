@@ -31,13 +31,16 @@ function fixture(t: TestContext) {
   };
 }
 
-test('launch at login is opt-in, hidden, and independent of the menu entry', (t) => {
+test('launch at login is opt-in and independent of the menu entry', (t) => {
   const { l, autostart, shortcut, icon } = fixture(t);
   assert.equal(isAutostartEnabled(l), false);
   assert.equal(hasShortcut(l), false);
   setAutostart(l, true);
   assert.equal(isAutostartEnabled(l), true);
-  assert.ok(readFileSync(autostart, 'utf8').includes(`Exec="${l.executable}" --hidden\n`));
+  assert.ok(readFileSync(autostart, 'utf8').includes(`Exec="${l.executable}" --startup\n`));
+  writeFileSync(autostart, readFileSync(autostart, 'utf8').replace(' --startup', ' --hidden'));
+  assert.equal(isAutostartEnabled(l), true, 'Existing startup entries are recognised');
+  setAutostart(l, true);
   assert.equal(hasShortcut(l), false);
   installShortcut(l);
   assert.ok(readFileSync(shortcut, 'utf8').includes(`Exec="${l.executable}"\n`));

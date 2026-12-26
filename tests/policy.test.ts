@@ -26,6 +26,8 @@ test('only official top-level pages stay in the web view', () => {
 });
 test('preferences have typed defaults and a bounded zoom', () => {
   assert.deepEqual(sanitise({ camera: 'yes', other: true, theme: 'random', zoom: NaN }), defaults);
+  assert.equal(sanitise({ startMinimised: true }).startMinimised, true);
+  assert.equal(sanitise({ startMinimised: 'yes' }).startMinimised, false);
   assert.equal(sanitise({ accent: 'purple' }).accent, 'purple');
   assert.equal(sanitise({ accent: 'invalid' }).accent, defaults.accent);
   assert.equal(sanitise({ zoom: 9999 }).zoom, 150);
